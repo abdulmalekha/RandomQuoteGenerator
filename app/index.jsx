@@ -1,4 +1,4 @@
-import NetInfo from "@react-native-community/netinfo"; // ✅ Import NetInfo
+import NetInfo from "@react-native-community/netinfo";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
@@ -10,9 +10,8 @@ import QuoteCard from "./components/QuoteCard";
 export default function Index() {
   const { quotes, loading } = useQuotes();
   const [quote, setQuote] = useState(null);
-  const [isConnected, setIsConnected] = useState(true); // ✅ Track connectivity
+  const [isConnected, setIsConnected] = useState(true);
 
-  // Listen to internet connection status
   useEffect(() => {
     const unsubscribe = NetInfo.addEventListener((state) => {
       setIsConnected(state.isConnected);
@@ -35,7 +34,6 @@ export default function Index() {
     }
   };
 
-  // show one initial quote (depending on online/offline)
   useEffect(() => {
     if (!loading) {
       if (isConnected && quotes.length > 0) {
@@ -49,6 +47,11 @@ export default function Index() {
   if (loading && isConnected) {
     return (
       <View style={styles.loadingContainer}>
+        <Text
+          style={[styles.offlineMessage, { width: "80%", marginBottom: 20 }]}
+        >
+          Connecting to the serve, Check your network connection
+        </Text>
         <ActivityIndicator size="large" color="#4a90e2" />
       </View>
     );
@@ -59,7 +62,7 @@ export default function Index() {
       <StatusBar barStyle="dark-content" backgroundColor="#fff" />
       {quote && <QuoteCard quote={quote} />}
 
-      {isConnected ? (
+      {!isConnected ? (
         <NewQuoteButton title={"New Online Quote"} onPress={getRandomQuote} />
       ) : (
         <>
